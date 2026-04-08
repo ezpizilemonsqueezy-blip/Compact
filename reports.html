@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTO Reports & Analytics</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page">
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="navbar lto-navbar sticky-top border-bottom">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html">
+      <span class="lto-badge">LTO</span>
+      <span class="lto-brand d-none d-sm-inline">Reports & <span class="text-accent">Analytics</span></span>
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <a href="dashboard.html" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Dashboard
+      </a>
+      <button class="btn btn-sm btn-accent" onclick="exportCSV()">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="logoutOfficer()">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN ───────────────────────────────────────────────── -->
+<main class="container-fluid px-4 py-4">
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card lto-card stat-card">
+        <div class="card-body">
+          <div class="stat-label">Total Complaints</div>
+          <div class="stat-value" id="r-total">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card lto-card stat-card">
+        <div class="card-body">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value text-primary" id="r-pending">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card lto-card stat-card">
+        <div class="card-body">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value text-success" id="r-resolved">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card lto-card stat-card">
+        <div class="card-body">
+          <div class="stat-label">Resolution Rate</div>
+          <div class="stat-value text-accent" id="r-rate">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="row g-3 mb-3">
+    <div class="col-lg-7">
+      <div class="card lto-card h-100">
+        <div class="card-header bg-white py-3">
+          <h6 class="mb-0 fw-600">Complaints by Category</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="chart-category" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card lto-card h-100">
+        <div class="card-header bg-white py-3">
+          <h6 class="mb-0 fw-600">Status Distribution</h6>
+        </div>
+        <div class="card-body d-flex align-items-center justify-content-center">
+          <canvas id="chart-status" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="row g-3 mb-3">
+    <div class="col-12">
+      <div class="card lto-card">
+        <div class="card-header bg-white py-3">
+          <h6 class="mb-0 fw-600">Complaints Filed Over Time</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="chart-trend" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Route Table -->
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card lto-card">
+        <div class="card-header bg-white py-3">
+          <h6 class="mb-0 fw-600">Top Routes by Complaint Count</h6>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover lto-table mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Route / Area</th>
+                <th class="text-end">Complaints</th>
+              </tr>
+            </thead>
+            <tbody id="route-table-body">
+              <tr><td colspan="3" class="text-center text-muted py-4">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card lto-card">
+        <div class="card-header bg-white py-3">
+          <h6 class="mb-0 fw-600">Recent Activity</h6>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover lto-table mb-0">
+            <thead>
+              <tr>
+                <th>Tracking ID</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Filed</th>
+              </tr>
+            </thead>
+            <tbody id="recent-table-body">
+              <tr><td colspan="4" class="text-center text-muted py-4">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script type="module" src="js/reports.js"></script>
+</body>
+</html>
